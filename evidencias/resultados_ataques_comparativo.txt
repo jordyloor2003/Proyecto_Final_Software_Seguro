@@ -1,0 +1,89 @@
+==============================================================================
+  PRUEBAS SOBRE: APP VULNERABLE (http://localhost:8080)
+==============================================================================
+
+[0] ESCENARIO EXITOSO (Login legitimo 'maria' -> /api/profile)
+    Login HTTP: 200 | Perfil HTTP: 200
+    Perfil: {'username': 'maria', 'role': 'USER', 'email': 'maria.lopez@ups-portal.ec', 'mode': 'VULNERABLE'}
+    Set-Cookie: SESSION_TOKEN=eyJhbGciOiJub25lIiwidHlwIjoiSldUIn0.eyJzdWIiOiJtYXJpYSIsInJvbGUiOiJVU0VSIiwic2lkIjoiU0VTLTQ0NzQ3IiwiaWF0IjoxNzk3MzAyNzg3fQ.; Path=/
+
+[1] VECTOR DE ATAQUE 1: JWT sin firma (alg:none) -> /api/admin/audit
+    Token forjado: eyJhbGciOiJub25lIiwidHlwIjoiSldUIn0.eyJzdWIiOiJhZG1pbiIsInJvbGUiOiJBRE1JTiJ9.
+    Respuesta HTTP: 200 -> {'role': 'ADMIN', 'sensitiveRecords': ['Nomina_2026_Confidencial.csv', 'Claves_Respaldo_BD_Prod.enc', 'Reporte_Financiero_Q4.pdf'], 'panel': 'Panel Confidencial de Auditoria Administrativa', 'authenticatedAs': 'admin'}
+
+[2] VECTOR DE ATAQUE 2: Enumeracion de usuarios y Fuerza Bruta
+    Error usuario inexistente: El usuario 'no_existe_xyz' no existe en el sistema
+    Error usuario valido:      Contrasena incorrecta para el usuario 'maria'
+    Enumeracion posible?:      True
+    Intento #1 ('000000') -> HTTP 401 (Contrasena incorrecta para el usuario 'maria')
+    Intento #2 ('qwerty') -> HTTP 401 (Contrasena incorrecta para el usuario 'maria')
+    Intento #3 ('admin') -> HTTP 401 (Contrasena incorrecta para el usuario 'maria')
+    Intento #4 ('letmein') -> HTTP 401 (Contrasena incorrecta para el usuario 'maria')
+    Intento #5 ('abc123') -> HTTP 401 (Contrasena incorrecta para el usuario 'maria')
+    Intento #6 ('123456') -> HTTP 200 (Autenticacion exitosa)
+
+[3] VECTOR DE ATAQUE 3: Reutilizacion de sesion post-logout y Cookies inseguras
+    Logout HTTP: 200 -> {'status': 'logged_out', 'warning': 'El token anterior NO fue revocado en el servidor y sigue siendo valido'}
+    Acceso con token revocado -> HTTP 200 -> {'username': 'maria', 'role': 'USER', 'email': 'maria.lopez@ups-portal.ec', 'mode': 'VULNERABLE'}
+    Cookie Flags -> HttpOnly=False, Secure=False, SameSite=False
+
+[4] VECTOR DE ATAQUE 4: Uso de credencial hardcodeada (admin / Admin123!)
+    Respuesta HTTP: 200 -> {'authenticated': True, 'message': 'Autenticacion exitosa', 'username': 'admin', 'role': 'ADMIN', 'token': 'eyJhbGciOiJub25lIiwidHlwIjoiSldUIn0.eyJzdWIiOiJhZG1pbiIsInJvbGUiOiJBRE1JTiIsInNpZCI6IlNFUy01MjYxMDMiLCJpYXQiOjE3OTczMDI3ODh9.'}
+==============================================================================
+  PRUEBAS SOBRE: APP SEGURA (http://localhost:8081)
+==============================================================================
+
+[0] ESCENARIO EXITOSO (Login legitimo 'maria' -> /api/profile)
+    Login HTTP: 200 | Perfil HTTP: 200
+    Perfil: {'username': 'maria', 'role': 'USER', 'email': 'maria.lopez@ups-portal.ec', 'mode': 'SEGURO'}
+    Set-Cookie: SESSION_TOKEN=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJ1cHMtYXV0aC1wb3J0YWwiLCJzdWIiOiJtYXJpYSIsInJvbGUiOiJVU0VSIiwianRpIjoiVkJuNWtPNng1cDlIUG42RGdBX055b3UxSmV1SzhnWnYiLCJpYXQiOjE3OTczMDI3ODgsImV4cCI6MTc5NzMwMzY4OH0.PiAbxokd_ESpieeunzRNVmRSe6oimVfiXmPSEaeHWcM; Path=/; Max-Age=900; Expires=Tue, 15 Dec 2026 03:01:28 GMT; Secure; HttpOnly; SameSite=Strict
+
+[1] VECTOR DE ATAQUE 1: JWT sin firma (alg:none) -> /api/admin/audit
+    Token forjado: eyJhbGciOiJub25lIiwidHlwIjoiSldUIn0.eyJzdWIiOiJhZG1pbiIsInJvbGUiOiJBRE1JTiJ9.
+    Respuesta HTTP: 401 -> {'error': 'Token invalido, expirado o revocado'}
+
+[2] VECTOR DE ATAQUE 2: Enumeracion de usuarios y Fuerza Bruta
+    Error usuario inexistente: Credenciales invalidas
+    Error usuario valido:      Credenciales invalidas
+    Enumeracion posible?:      False
+    Intento #1 ('000000') -> HTTP 401 (Credenciales invalidas)
+    Intento #2 ('qwerty') -> HTTP 401 (Credenciales invalidas)
+    Intento #3 ('admin') -> HTTP 401 (Credenciales invalidas)
+    Intento #4 ('letmein') -> HTTP 401 (Credenciales invalidas)
+    Intento #5 ('abc123') -> HTTP 429 (Cuenta bloqueada temporalmente por multiples intentos fallidos. Intente mas tarde.)
+
+[3] VECTOR DE ATAQUE 3: Reutilizacion de sesion post-logout y Cookies inseguras
+    Logout HTTP: 200 -> {'revoked': True, 'status': 'logged_out'}
+    Acceso con token revocado -> HTTP 401 -> {'error': 'Token invalido, expirado o revocado'}
+    Cookie Flags -> HttpOnly=True, Secure=True, SameSite=True
+
+[4] VECTOR DE ATAQUE 4: Uso de credencial hardcodeada (admin / Admin123!)
+    Respuesta HTTP: 401 -> {'error': 'Credenciales invalidas', 'authenticated': False}
+
+==============================================================================
+  RESUMEN COMPARATIVO (JSON)
+==============================================================================
+{
+  "vulnerable": {
+    "happy_path": true,
+    "cookie_header": "SESSION_TOKEN=eyJhbGciOiJub25lIiwidHlwIjoiSldUIn0.eyJzdWIiOiJtYXJpYSIsInJvbGUiOiJVU0VSIiwic2lkIjoiU0VTLTQ0NzQ3IiwiaWF0IjoxNzk3MzAyNzg3fQ.; Path=/",
+    "jwt_forgery_exploited": true,
+    "user_enumeration": true,
+    "bruteforce_cracked": true,
+    "bruteforce_blocked_429": false,
+    "session_reuse_exploited": true,
+    "cookie_hardened": false,
+    "hardcoded_admin_exploited": true
+  },
+  "seguro": {
+    "happy_path": true,
+    "cookie_header": "SESSION_TOKEN=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJ1cHMtYXV0aC1wb3J0YWwiLCJzdWIiOiJtYXJpYSIsInJvbGUiOiJVU0VSIiwianRpIjoiVkJuNWtPNng1cDlIUG42RGdBX055b3UxSmV1SzhnWnYiLCJpYXQiOjE3OTczMDI3ODgsImV4cCI6MTc5NzMwMzY4OH0.PiAbxokd_ESpieeunzRNVmRSe6oimVfiXmPSEaeHWcM; Path=/; Max-Age=900; Expires=Tue, 15 Dec 2026 03:01:28 GMT; Secure; HttpOnly; SameSite=Strict",
+    "jwt_forgery_exploited": false,
+    "user_enumeration": false,
+    "bruteforce_cracked": false,
+    "bruteforce_blocked_429": true,
+    "session_reuse_exploited": false,
+    "cookie_hardened": true,
+    "hardcoded_admin_exploited": false
+  }
+}

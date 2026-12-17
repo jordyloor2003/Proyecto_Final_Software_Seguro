@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portal UPS — Versión SEGURA (OWASP A07:2025 Mitigado)</title>
+  <style>
+    body { font-family: 'Segoe UI', sans-serif; background: #0b1613; color: #e6f7f1; margin: 0; padding: 24px; }
+    .container { max-width: 900px; margin: 0 auto; }
+    .banner { background: #065f46; padding: 16px 20px; border-radius: 10px; margin-bottom: 20px; border-left: 6px solid #6ee7b7; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .card { background: #10241e; border: 1px solid #1e4d3f; border-radius: 10px; padding: 18px; }
+    input { width: 100%; padding: 9px; margin: 6px 0 12px; border-radius: 6px; border: 1px solid #235c4b; background: #08120f; color: #fff; box-sizing: border-box; }
+    button { background: #059669; color: #fff; border: none; padding: 9px 14px; border-radius: 6px; cursor: pointer; margin-right: 6px; margin-top: 4px; font-weight: 600; }
+    button.sec { background: #475569; }
+    button.atk { background: #d97706; }
+    pre { background: #060e0b; padding: 12px; border-radius: 8px; overflow-x: auto; font-size: 12.5px; border: 1px solid #164034; min-height: 110px; }
+    h1, h2, h3 { margin-top: 0; }
+    .tag { display: inline-block; background: #047857; padding: 2px 8px; border-radius: 999px; font-size: 12px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="banner">
+      <span class="tag">OWASP A07:2025 — GRUPO 5 (UPS) — MITIGADO</span>
+      <h1 style="margin:8px 0 4px;">Portal de Autenticación — VERSIÓN SEGURA</h1>
+      <div>Puerto 8081 | JWT HS256 firmado + expiración + revocación, BCrypt(12), Cookies HttpOnly/Secure/SameSite=Strict, Rate Limit y NIST SP 800-63B.</div>
+    </div>
+    <div class="grid">
+      <div class="card">
+        <h3>1. Inicio de Sesión Seguro</h3>
+        <label>Usuario (ej: <code>maria</code> o <code>admin</code>)</label>
+        <input id="user" value="maria" />
+        <label>Contraseña (ej: <code>Maria#Segura2026!</code>)</label>
+        <input id="pass" type="password" value="Maria#Segura2026!" />
+        <button onclick="login()">Iniciar Sesión</button>
+        <button class="sec" onclick="logout()">Cerrar Sesión (Revoca JWT)</button>
+      </div>
+      <div class="card">
+        <h3>2. Pruebas y Verificación de Mitigación</h3>
+        <button class="sec" onclick="callApi('/api/profile')">Ver Perfil (/api/profile)</button>
+        <button class="sec" onclick="callApi('/api/admin/audit')">Panel Admin (/api/admin/audit)</button>
+        <button class="atk" onclick="forgeAdminJwt()">Probar Ataque: Forjar JWT Admin (alg:none)</button>
+        <p style="font-size:12px;color:#6ee7b7;">Token actual:</p>
+        <input id="token" placeholder="JWT activo..." />
+      </div>
+    </div>
+    <div class="card" style="margin-top:16px;">
+      <h3>Respuesta del Servidor</h3>
+      <pre id="output">Esperando acción...</pre>
+    </div>
+  </div>
+  <script>
+    function show(title, status, data) {
+      document.getElementById('output').textContent = `[${title}] HTTP ${status}\n` + JSON.stringify(data, null, 2);
+    }
+    async function login() {
+      const r = await fetch('/api/auth/login', {
+        method: 'POST', headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({ username: user.value, password: pass.value })
+      });
+      const d = await r.json();
+      if (d.token) token.value = d.token;
+      show('LOGIN', r.status, d);
+    }
+    async function logout() {
+      const r = await fetch('/api/auth/logout', {
+        method: 'POST',
+        headers: token.value ? {'Authorization': 'Bearer ' + token.value} : {}
+      });
+      show('LOGOUT', r.status, await r.json());
+    }
+    async function callApi(url) {
+      const r = await fetch(url, { headers: token.value ? {'Authorization': 'Bearer ' + token.value} : {} });
+      show(url, r.status, await r.json());
+    }
+    function b64url(obj) {
+      return btoa(JSON.stringify(obj)).replace(/=/g,'').replace(/\+/g,'-').replace(/\//g,'_');
+    }
+    async function forgeAdminJwt() {
+      const forged = b64url({alg:'none', typ:'JWT'}) + '.' + b64url({sub:'admin', role:'ADMIN'}) + '.';
+      token.value = forged;
+      await callApi('/api/admin/audit');
+    }
+  </script>
+</body>
+</html>

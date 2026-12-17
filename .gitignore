@@ -1,0 +1,25 @@
+# Documentos y presentaciones (excluidos del repositorio)
+docs/
+presentacion/
+*.docx
+*.pptx
+
+# Maven build outputs
+target/
+*.jar
+*.war
+*.log
+
+# Secretos y configuracion local (SSDLC - evitar CWE-798 en Git)
+.env
+*.pem
+*.key
+
+# IDEs y cache de Sonar
+.idea/
+*.iml
+.vscode/.sonarlint/
+.sonar/
+.scannerwork/
+__pycache__/
+*.pyc

@@ -1,0 +1,24 @@
+{
+  "folders": [
+    {
+      "name": "App Vulnerable (ANTES - OWASP A07)",
+      "path": "app-vulnerable"
+    },
+    {
+      "name": "App Segura (DESPUES - Mitigada)",
+      "path": "app-seguro"
+    },
+    {
+      "name": "Exploits, Docker y Entregables",
+      "path": "."
+    }
+  ],
+  "settings": {
+    "sonarlint.connectedMode.connections.sonarqube": [
+      {
+        "connectionId": "local-sonarqube-taller6",
+        "serverUrl": "http://localhost:9001"
+      }
+    ]
+  }
+}

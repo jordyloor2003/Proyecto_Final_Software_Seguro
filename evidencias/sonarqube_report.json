@@ -1,0 +1,162 @@
+{
+  "sonarqube": {
+    "id": "3B38533C-AaJ3nEPK9aJbVEjnKH9c",
+    "version": "26.12.0.136340",
+    "status": "UP"
+  },
+  "vulnerable": {
+    "projectKey": "owasp-a07-vulnerable",
+    "qualityGate": {
+      "status": "ERROR",
+      "conditions": [
+        {
+          "status": "ERROR",
+          "metricKey": "security_rating",
+          "comparator": "GT",
+          "errorThreshold": "1",
+          "actualValue": "4"
+        },
+        {
+          "status": "OK",
+          "metricKey": "new_violations",
+          "comparator": "GT",
+          "errorThreshold": "0",
+          "actualValue": "0"
+        },
+        {
+          "status": "ERROR",
+          "metricKey": "vulnerabilities",
+          "comparator": "GT",
+          "errorThreshold": "0",
+          "actualValue": "6"
+        }
+      ],
+      "ignoredConditions": false,
+      "period": {
+        "mode": "PREVIOUS_VERSION",
+        "date": "2026-12-15T02:53:16+0000"
+      },
+      "caycStatus": "over-compliant"
+    },
+    "measures": {
+      "coverage": "0.0",
+      "bugs": "0",
+      "reliability_rating": "1.0",
+      "code_smells": "0",
+      "security_rating": "4.0",
+      "ncloc": "301",
+      "violations": "6",
+      "vulnerabilities": "6",
+      "security_hotspots": "0",
+      "security_review_rating": "1.0",
+      "sqale_rating": "1.0"
+    },
+    "issues": [
+      {
+        "rule": "java:S3330",
+        "severity": "MINOR",
+        "type": "VULNERABILITY",
+        "component": "src/main/java/ec/edu/ups/ssdlc/vulnerable/controller/VulnerableAuthController.java",
+        "line": 57,
+        "message": "Make sure creating this cookie without the \"HttpOnly\" flag is safe.",
+        "status": "OPEN"
+      },
+      {
+        "rule": "java:S2092",
+        "severity": "MINOR",
+        "type": "VULNERABILITY",
+        "component": "src/main/java/ec/edu/ups/ssdlc/vulnerable/controller/VulnerableAuthController.java",
+        "line": 58,
+        "message": "Make sure creating this cookie without the \"secure\" flag is safe here.",
+        "status": "OPEN"
+      },
+      {
+        "rule": "java:S3330",
+        "severity": "MINOR",
+        "type": "VULNERABILITY",
+        "component": "src/main/java/ec/edu/ups/ssdlc/vulnerable/controller/VulnerableAuthController.java",
+        "line": 76,
+        "message": "Make sure creating this cookie without the \"HttpOnly\" flag is safe.",
+        "status": "OPEN"
+      },
+      {
+        "rule": "java:S4790",
+        "severity": "CRITICAL",
+        "type": "VULNERABILITY",
+        "component": "src/main/java/ec/edu/ups/ssdlc/vulnerable/service/VulnerableAuthService.java",
+        "line": 62,
+        "message": "Make sure this weak hash algorithm is not used in a sensitive context here.",
+        "status": "OPEN"
+      },
+      {
+        "rule": "java:S2245",
+        "severity": "MAJOR",
+        "type": "VULNERABILITY",
+        "component": "src/main/java/ec/edu/ups/ssdlc/vulnerable/service/VulnerableJwtService.java",
+        "line": 28,
+        "message": "Make sure that using this pseudorandom number generator is safe here.",
+        "status": "OPEN"
+      },
+      {
+        "rule": "java:S5659",
+        "severity": "CRITICAL",
+        "type": "VULNERABILITY",
+        "component": "src/main/java/ec/edu/ups/ssdlc/vulnerable/service/VulnerableJwtService.java",
+        "line": 41,
+        "message": "Use only strong cipher algorithms when signing this JWT.",
+        "status": "OPEN"
+      }
+    ],
+    "hotspots": []
+  },
+  "seguro": {
+    "projectKey": "owasp-a07-seguro",
+    "qualityGate": {
+      "status": "OK",
+      "conditions": [
+        {
+          "status": "OK",
+          "metricKey": "security_rating",
+          "comparator": "GT",
+          "errorThreshold": "1",
+          "actualValue": "1"
+        },
+        {
+          "status": "OK",
+          "metricKey": "new_violations",
+          "comparator": "GT",
+          "errorThreshold": "0",
+          "actualValue": "0"
+        },
+        {
+          "status": "OK",
+          "metricKey": "vulnerabilities",
+          "comparator": "GT",
+          "errorThreshold": "0",
+          "actualValue": "0"
+        }
+      ],
+      "ignoredConditions": false,
+      "period": {
+        "mode": "PREVIOUS_VERSION",
+        "date": "2026-12-15T02:54:14+0000"
+      },
+      "caycStatus": "over-compliant"
+    },
+    "measures": {
+      "coverage": "81.0",
+      "bugs": "0",
+      "reliability_rating": "1.0",
+      "code_smells": "0",
+      "security_rating": "1.0",
+      "ncloc": "540",
+      "violations": "0",
+      "vulnerabilities": "0",
+      "security_hotspots": "0",
+      "security_review_rating": "1.0",
+      "sqale_rating": "1.0"
+    },
+    "issues": [],
+    "hotspots": []
+  }
+}

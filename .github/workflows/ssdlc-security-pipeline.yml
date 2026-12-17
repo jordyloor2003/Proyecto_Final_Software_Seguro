@@ -1,0 +1,40 @@
+name: SSDLC Security Pipeline - OWASP A07:2025 (Grupo 5)
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  sast-and-security-tests:
+    name: Build, Pruebas de Seguridad y Analisis SonarQube (Quality Gate)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout del repositorio
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Configurar Java 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+          cache: 'maven'
+
+      - name: Ejecutar pruebas unitarias y de seguridad (SSDLC Verificacion)
+        working-directory: ./app-seguro
+        run: mvn clean verify
+
+      - name: Analisis SAST en SonarQube con bloqueo por Quality Gate
+        working-directory: ./app-seguro
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+          SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
+        run: |
+          mvn sonar:sonar \
+            -Dsonar.host.url="${SONAR_HOST_URL}" \
+            -Dsonar.token="${SONAR_TOKEN}" \
+            -Dsonar.qualitygate.wait=true
