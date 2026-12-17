@@ -19,10 +19,7 @@ Proyecto_OWASP_A07_Grupo5/
 │   └── demo_ataques.py          # Script reproducible del escenario exitoso y los 4 vectores de ataque
 ├── evidencias/                  # Reportes JSON/TXT y capturas reales de SonarQube (Antes/Después) y ataques
 ├── .github/workflows/           # Pipeline CI/CD SSDLC con SonarQube Quality Gate
-├── docs/
-│   └── Informe_OWASP_A07_Grupo5.docx
-└── presentacion/
-    └── Presentacion_OWASP_A07_Grupo5.pptx
+
 ```
 
 ---
